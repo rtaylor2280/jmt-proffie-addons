@@ -69,6 +69,22 @@
 #error "JMT_ARRAY_SKIP_NO_BLADE changes the manual blade array, so it needs FETT263_MANUAL_BLADE_ARRAY."
 #endif
 
+// EXPERIMENTAL: JMT_ONE_BUTTON_FAVORITES. Favorites on a one-button hilt: double click,
+// then press and hold the third press until it acts (2 s). Blade angle picks the
+// action, as with hold AUX on two buttons. Uses the gesture Fett263 gives to
+// Rehearsal Mode, so it cannot be combined with FETT263_SAVE_CHOREOGRAPHY.
+#ifdef JMT_ONE_BUTTON_FAVORITES
+  #if NUM_BUTTONS != 1
+    #error "JMT_ONE_BUTTON_FAVORITES is for one-button configs. Two-button hilts already have favorites on hold AUX."
+  #endif
+  #ifdef FETT263_SAVE_CHOREOGRAPHY
+    #error "JMT_ONE_BUTTON_FAVORITES and FETT263_SAVE_CHOREOGRAPHY use the same gesture (double click, then hold). Choose one."
+  #endif
+  #ifndef JMT_FAVORITES_RESET_TIMEOUT_MS
+    #define JMT_FAVORITES_RESET_TIMEOUT_MS 8000
+  #endif
+#endif
+
 // JMT_BLADE_DETECT: blade presence derived from the BladeID scan, for configs
 // that have no physical blade detect pin. It is not a second detect system --
 // it stands in for the gesture-state block Fett263 only compiles when
@@ -226,7 +242,7 @@
 bool g_charge_full = false;
 bool g_charging = false;
 
-#if NUM_BUTTONS == 1
+#if NUM_BUTTONS == 1 && !defined(JMT_ONE_BUTTON_FAVORITES)
 	#define JMT_DISABLE_FAVORITES
 #endif
 
@@ -409,6 +425,25 @@ bool Event2(enum BUTTON button, EVENT event, uint32_t modifiers) override {
 		}
 
 		if (favorites_reset_pending_) {
+		#if NUM_BUTTONS == 1
+			// One button: click confirms, holding until the cancel sound cancels.
+			// An armed reset left alone expires, so a later click just ignites.
+			if (millis() - favorites_reset_armed_millis_ > JMT_FAVORITES_RESET_TIMEOUT_MS) {
+				favorites_reset_pending_ = false;
+			} else {
+				if (button == BUTTON_POWER && event == EVENT_FIRST_CLICK_SHORT) {
+					ConfirmResetFavorites();
+					return true;
+				}
+				if (button == BUTTON_POWER && event == EVENT_FIRST_HELD_LONG) {
+					favorites_ignore_button_ = BUTTON_POWER;
+					current_modifiers &= ~BUTTON_POWER;
+					CancelResetFavorites();
+					return true;
+				}
+				return true;
+			}
+		#else
 			if (button == BUTTON_POWER && event == EVENT_FIRST_PRESSED) {
 				favorites_ignore_button_ = BUTTON_POWER;
 				ConfirmResetFavorites();
@@ -423,12 +458,24 @@ bool Event2(enum BUTTON button, EVENT event, uint32_t modifiers) override {
 
 			// While reset is armed, swallow everything else.
 			return true;
+		#endif
 		}
 
 		switch (EVENTID(button, event, modifiers)) {
+		#if NUM_BUTTONS == 1
+			// Double click, then hold. Acts at the 2 s mark while still held; the
+			// rest of the press is eaten so the release does not also play
+			// Fett263's battery level (third click long).
+			case EVENTID(BUTTON_POWER, EVENT_THIRD_HELD_LONG, MODE_OFF):
+				favorites_ignore_button_ = BUTTON_POWER;
+				current_modifiers &= ~BUTTON_POWER;
+				HandleFavoriteActionByAngle();
+				return true;
+		#else
 			case EVENTID(BUTTON_AUX, EVENT_FIRST_HELD_LONG, MODE_OFF):
 				HandleFavoriteActionByAngle();
 				return true;
+		#endif
 		}
 	#endif
 
@@ -1497,6 +1544,9 @@ protected:
 	bool favorites_loaded_ = false;
 	bool favorites_reset_pending_ = false;
 	enum BUTTON favorites_ignore_button_ = BUTTON_NONE;
+#if NUM_BUTTONS == 1
+	uint32_t favorites_reset_armed_millis_ = 0;
+#endif
 	
 	enum FavoriteAddResult {
 		
@@ -1603,6 +1653,9 @@ protected:
 		}
 				
 		favorites_reset_pending_ = true;
+	#if NUM_BUTTONS == 1
+		favorites_reset_armed_millis_ = millis();
+	#endif
 		Beeps(0.05f, 2000.0f, 3);
 		delay(80);
 		sound_library_.Play("mconfirm.wav");
