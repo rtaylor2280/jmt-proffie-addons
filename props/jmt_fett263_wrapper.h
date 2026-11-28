@@ -62,6 +62,13 @@
 #error "JMT_NO_CHORD is for two-button configs. A one-button build already has these controls, and enabling this would break ignition."
 #endif
 
+// EXPERIMENTAL: JMT_ARRAY_SKIP_NO_BLADE. Opt-in change to Fett263's manual blade
+// array: cycling skips no-blade entries, and with blade detect it refuses while no
+// blade is in. Without it, FETT263_MANUAL_BLADE_ARRAY behaves exactly as Fett263 wrote it.
+#if defined(JMT_ARRAY_SKIP_NO_BLADE) && !defined(FETT263_MANUAL_BLADE_ARRAY)
+#error "JMT_ARRAY_SKIP_NO_BLADE changes the manual blade array, so it needs FETT263_MANUAL_BLADE_ARRAY."
+#endif
+
 // JMT_BLADE_DETECT: blade presence derived from the BladeID scan, for configs
 // that have no physical blade detect pin. It is not a second detect system --
 // it stands in for the gesture-state block Fett263 only compiles when
@@ -519,7 +526,7 @@ bool Event2(enum BUTTON button, EVENT event, uint32_t modifiers) override {
 			// target exists.
 		#if defined(FETT263_MANUAL_BLADE_ARRAY) || !defined(FETT263_DISABLE_COPY_PRESET)
 			if (jmt_id == EVENTID(BUTTON_POWER, EVENT_FOURTH_HELD_LONG, MODE_OFF)) {
-			#ifdef FETT263_MANUAL_BLADE_ARRAY
+			#ifdef JMT_ARRAY_SKIP_NO_BLADE
 				return JmtNextBladeArray();
 			#else
 				return SaberFett263Buttons::Event2(BUTTON_AUX, EVENT_CLICK_LONG, MODE_OFF | BUTTON_POWER);
@@ -578,7 +585,7 @@ bool Event2(enum BUTTON button, EVENT event, uint32_t modifiers) override {
 		}
 	#endif
 
-	#ifdef FETT263_MANUAL_BLADE_ARRAY
+	#ifdef JMT_ARRAY_SKIP_NO_BLADE
 		// The native chord, so the skip and the no-blade refusal apply on a
 		// two-button hilt as well. Copy Preset cannot also be on this chord --
 		// Fett263 disables it whenever FETT263_MANUAL_BLADE_ARRAY is defined.
@@ -1218,9 +1225,9 @@ protected:
 	}
 #endif
 
-#ifdef FETT263_MANUAL_BLADE_ARRAY
-	// EXPERIMENTAL: manual blade array skips no-blade entries and refuses to switch
-	// while no blade is in. Behavior may change.
+#ifdef JMT_ARRAY_SKIP_NO_BLADE
+	// EXPERIMENTAL (JMT_ARRAY_SKIP_NO_BLADE): manual blade array skips no-blade entries
+	// and refuses to switch while no blade is in. Behavior may change.
 	// True when a blades[] entry is a no-blade entry rather than a real blade.
 	bool JmtBladeEntryIsNoBlade(size_t index) const {
 		if (blades[index].ohm >= NO_BLADE) return true;
