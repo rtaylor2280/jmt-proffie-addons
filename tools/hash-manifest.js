@@ -1,15 +1,17 @@
 #!/usr/bin/env node
 /**
  * hash-manifest.js
- * Usage: node tools/hash-manifest.js [--bump=<patch|minor|major>]
+ * Usage: node tools/hash-manifest.js [--write | --bump=<patch|minor|major>]
  *
  * - Updates SHA256 hashes for all files already in manifest.json
  * - Adds any new source files found on disk that aren't listed yet
  * - Flags manifest entries whose files have been deleted
  * - Bumps manifest version per the explicit --bump flag
- * - Writes manifest.json in place when --bump is provided
+ * - Writes manifest.json in place when --write or --bump is provided
  *
- * Without --bump, the script runs in dry-run mode: prints what hashes would
+ * --write updates hashes and file entries without touching the version (dev).
+ * --bump does the same and moves the version (the release commit to main only).
+ * With neither, the script runs in dry-run mode: prints what hashes would
  * change without writing or bumping. This enforces deliberate version bumps
  * per the PATCH/MINOR/MAJOR rules in jmt-addons-workflow.md.
  */
@@ -33,8 +35,11 @@ const MANIFEST  = path.join(REPO_ROOT, 'manifest.json');
 function parseArgs() {
   const args = process.argv.slice(2);
   let bumpType = null;
+  let write = false;
   for (const arg of args) {
-    if (arg.startsWith('--bump=')) {
+    if (arg === '--write') {
+      write = true;
+    } else if (arg.startsWith('--bump=')) {
       bumpType = arg.split('=')[1];
     } else if (arg === '--help' || arg === '-h') {
       printUsage();
@@ -46,15 +51,16 @@ function parseArgs() {
     console.error('Must be one of: patch, minor, major');
     process.exit(1);
   }
-  return { bumpType };
+  return { bumpType, write };
 }
 
 function printUsage() {
-  console.log(`Usage: node tools/hash-manifest.js [--bump=<patch|minor|major>]
+  console.log(`Usage: node tools/hash-manifest.js [--write | --bump=<patch|minor|major>]
 
-Updates SHA256 hashes in manifest.json. Without --bump, runs in dry-run mode
-(prints changes, does not write). With --bump, updates hashes AND bumps the
-version per the chosen level.
+Updates SHA256 hashes in manifest.json. With neither flag, runs in dry-run mode
+(prints changes, does not write). --write updates hashes and leaves the version
+alone (use on dev). --bump updates hashes AND bumps the version per the chosen
+level (use only in the release commit to main).
 
 See jmt-addons-workflow.md for the PATCH/MINOR/MAJOR decision rules.`);
 }
@@ -88,8 +94,8 @@ function bumpVersion(ver, type) {
 
 // ── Main ───────────────────────────────────────────────
 
-const { bumpType } = parseArgs();
-const dryRun = !bumpType;
+const { bumpType, write } = parseArgs();
+const dryRun = !bumpType && !write;
 
 if (!fs.existsSync(MANIFEST)) {
   console.error('manifest.json not found at', MANIFEST);
@@ -135,7 +141,8 @@ for (const rel of [...onDisk].sort()) {
 
 if (dryRun) {
   console.log(`\nDry run. Found ${added} new, ${updated} changed, ${missing} missing.`);
-  console.log('To apply: re-run with --bump=<patch|minor|major>');
+  console.log('To apply on dev: re-run with --write (version unchanged).');
+  console.log('To release to main: re-run with --bump=<patch|minor|major>.');
   console.log('See jmt-addons-workflow.md for bump-level rules.');
   process.exit(0);
 }
@@ -152,9 +159,9 @@ for (const addEntry of pendingAdds) {
 // Sort manifest files by path for consistency
 manifest.files.sort((a, b) => a.path.localeCompare(b.path));
 
-// Bump version
+// Bump version (release only; --write leaves it alone)
 const oldVersion = manifest.version;
-manifest.version = bumpVersion(oldVersion, bumpType);
+if (bumpType) manifest.version = bumpVersion(oldVersion, bumpType);
 
 // Write
 fs.writeFileSync(MANIFEST, JSON.stringify(manifest, null, 2) + '\n', 'utf8');
@@ -163,7 +170,8 @@ const parts = [];
 if (added)   parts.push(`${added} added`);
 if (updated) parts.push(`${updated} updated`);
 const changedPart = parts.length ? ` (${parts.join(', ')})` : '';
-console.log(`\nv${oldVersion} -> v${manifest.version}  [${bumpType.toUpperCase()}]${changedPart}`);
+if (bumpType) console.log(`\nv${oldVersion} -> v${manifest.version}  [${bumpType.toUpperCase()}]${changedPart}`);
+else          console.log(`\nv${manifest.version} unchanged, hashes written${changedPart}`);
 console.log('Wrote manifest.json');
 
 if (bumpType === 'major') {
