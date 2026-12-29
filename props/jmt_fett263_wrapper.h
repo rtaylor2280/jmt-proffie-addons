@@ -16,11 +16,13 @@
 // production builds.
 // Updated for ProffieOS 8.1 compatibility
 // v2.2.2
-#ifndef PROPS_JMT_FETT263_WRAPPER_H
-#define PROPS_JMT_FETT263_WRAPPER_H
-
+// The base prop is included on both of ProffieOS's passes over the prop, so any PROP_BOTTOM
+// code it has is compiled.
 // Base Fett263 button prop
 #include "saber_fett263_buttons.h"
+
+#ifndef PROPS_JMT_FETT263_WRAPPER_H
+#define PROPS_JMT_FETT263_WRAPPER_H
 
 // common/charge_state.h is deliberately NOT included here. It declares
 // g_charge_full, and this file defines it below, so the prop is the producer of
@@ -266,6 +268,13 @@ public:
 
 	const char* name() override { return "JMTFett263Wrapper"; }
 
+	// Number of presets in the current preset list.
+	int JmtNumberOfPresets() {
+		CurrentPreset tmp;
+		tmp.SetPreset(-1);
+		return tmp.preset_num + 1;
+	}
+
 // ---------- Setup -------------------------------------------------
 void Setup() override {
     // Run normal Fett setup first
@@ -332,7 +341,7 @@ void Loop() override {
 			// preset changes, so re-asserting here only self-heals the display.
 			// Runs after SaberFett263Buttons::Loop() so it corrects same-frame.
 			//
-			// The seated case must not touch the SD card. GetNumberOfPresets()
+			// The seated case must not touch the SD card. JmtNumberOfPresets()
 			// is not an accessor: it builds a CurrentPreset and calls
 			// SetPreset(-1), which takes LOCK_SD and remounts the card. While
 			// that lock is held ProcessAudioStreams() DISCARDS any pending
@@ -407,6 +416,10 @@ bool Event2(enum BUTTON button, EVENT event, uint32_t modifiers) override {
 			#endif
 			#ifdef JMT_SWING_ON_BLOCK
 				|| CurrentBladeConfigIsNoBlade()
+				#ifdef BLADE_DETECT_PIN
+				// The pin's own state, for configs with no NO_BLADE blade config.
+				|| !blade_detected_
+				#endif
 			#endif
 			) {
 				return true;  // swallow the swing-on event
@@ -872,11 +885,11 @@ protected:
 		int charge_preset_index_ = -1;
 
 		int ChargePresetIndex() {
-			return GetNumberOfPresets() - 1;
+			return JmtNumberOfPresets() - 1;
 		}
 
 		bool HasChargePreset() {
-			return GetNumberOfPresets() > 0;
+			return JmtNumberOfPresets() > 0;
 		}
 
 		bool IsChargePreset(int preset) {
@@ -885,11 +898,11 @@ protected:
 
 		void HandleChargePresetLanding(int previous, int current) {
 			// Cheap gate first: this does nothing while charging, so there is
-			// no reason to pay for GetNumberOfPresets() (LOCK_SD + remount)
+			// no reason to pay for JmtNumberOfPresets() (LOCK_SD + remount)
 			// before finding that out.
 			if (charging_active_) return;
 
-			int count = GetNumberOfPresets();
+			int count = JmtNumberOfPresets();
 			if (count <= 1) return;
 			// count - 1 IS the charge preset index; reuse the value just read
 			// rather than calling IsChargePreset(), which reads it again.
@@ -930,11 +943,11 @@ protected:
 		}
 
 		void EnterChargePreset() {
-			// Exactly one GetNumberOfPresets() per call, on the path that is
+			// Exactly one JmtNumberOfPresets() per call, on the path that is
 			// about to load a font anyway. The old form called it twice, once
 			// through HasChargePreset() and once through ChargePresetIndex(),
 			// and each call takes LOCK_SD and remounts the card.
-			int count = GetNumberOfPresets();
+			int count = JmtNumberOfPresets();
 			if (count <= 0) return;
 
 			int charge_preset = count - 1;
@@ -1728,7 +1741,7 @@ protected:
 	}
 
 	bool IsValidFavoritePreset(int preset) {
-		return preset >= 0 && preset < GetNumberOfPresets();
+		return preset >= 0 && preset < JmtNumberOfPresets();
 	}
 
 	int FindNextFavoritePreset(int current) {
