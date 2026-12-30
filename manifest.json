@@ -6,31 +6,31 @@
   "files": [
     {
       "path": "common/charge_state.h",
-      "sha256": "8c20f9f1dd87c88b62d214c6af4dfc8d0cdb94ee4594ce2184bcef0c348b0308"
+      "sha256": "8685a360f1cd84707731e685a38b695719525b1d108eaba5019cadcbb8ccfbd5"
     },
     {
       "path": "functions/charge_full_prop.h",
-      "sha256": "2e16b73b2983e8cab38c218f895f526b998e8d2ba5db7b45c6df7fb6fff57e4a"
+      "sha256": "3faaafee8023c8fc2a50f3643b544c581861e8204f0b8ef2a7d17795bc37b905"
     },
     {
       "path": "props/jmt_bc_wrapper.h",
-      "sha256": "91eff9616f614d35daa3dccc10c44603bdc29e90180c23d51321015bbe41c269"
+      "sha256": "f5f035f2faa27948e78f296cfd4b8d2e40f820a5f7a6ff650fe22009b4319a37"
     },
     {
       "path": "props/jmt_fett263_wrapper.h",
-      "sha256": "b187b9f642fa811f03fca5b66ac550e06e3c3789669be85b570b443bc94e962d"
+      "sha256": "14c07ac75bf07bb1a04935490c4e09ebd2662b9cf5ff1f56cea8d064eeeab7bb"
     },
     {
       "path": "props/jmt_sabertrio_wrapper.h",
-      "sha256": "e9ee3ca4cb114fb921a7784c1a4c8146f13bf162080f75a15c8d16572fc0ef83"
+      "sha256": "ed50bded77e8cc3fc6beaa373e20f403ee9cc9a3fc61f5c961ccff0d78d24631"
     },
     {
       "path": "props/saber_sabertrio_os8_buttons.h",
-      "sha256": "3a7612e5a7f1c79efd719d0b8cfdb486c9d19b783caa1087046523fc89de5c96"
+      "sha256": "658c792de55307bf0d5f4d4c1c8e8051abb481e54537695acade4045dbba51f1"
     },
     {
       "path": "styles/pixel_relay.h",
-      "sha256": "4321b2edb08f244b0feef7e0b18f1744e79d5d970508e723ea275a7855710a81"
+      "sha256": "c692f7cc12f71063d034457f6b4f6579687ec1e349e7b1c1425942f585aa0ba9"
     }
   ],
   "changelog": [

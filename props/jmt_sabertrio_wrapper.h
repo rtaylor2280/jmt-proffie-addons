@@ -1,4 +1,5 @@
 // JMT Extended Sabertrio Prop Wrapper
+// Copyright (C) 2026 Ryan Taylor (JMT). Licensed under the GNU General Public License v3; see LICENSE.
 // This prop extends SaberSabertrioOS8Buttons (Sabertrio's prop, modified to build on an
 // unmodified ProffieOS 8 tree) without modifying it, layering in JMT features such as the
 // swing-on block.

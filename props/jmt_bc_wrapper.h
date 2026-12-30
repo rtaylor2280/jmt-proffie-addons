@@ -1,4 +1,5 @@
 // JMT Extended BC Prop Wrapper
+// Copyright (C) 2026 Ryan Taylor (JMT). Licensed under the GNU General Public License v3; see LICENSE.
 // This prop extends SaberBCButtons without modifying the original implementation,
 // layering in additional JMT features such as charge detection, charge-full state tracking,
 // chassis detection, blade detect from BladeID, and favorites.

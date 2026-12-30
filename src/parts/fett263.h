@@ -4,6 +4,7 @@
 //@set GUARD PROPS_JMT_FETT263_WRAPPER_H
 //@part header
 // JMT Extended Fett263 Prop Wrapper
+// Copyright (C) 2026 Ryan Taylor (JMT). Licensed under the GNU General Public License v3; see LICENSE.
 // This prop extends SaberFett263Buttons without modifying the original implementation,
 // layering in additional JMT features such as charge detection, charge-full state tracking,
 // chassis detection, gesture enhancements, and controlled blade/config behavior.

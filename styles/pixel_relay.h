@@ -1,4 +1,5 @@
 // JMT PixelRelay Style
+// Copyright (C) 2026 Ryan Taylor (JMT). Licensed under the GNU General Public License v3; see LICENSE.
 //
 // Alternating "relay race" accent effect: COLOR_A flashes COUNT_A times, then
 // COLOR_B flashes COUNT_B times. The cycle repeats. Both colors share a single

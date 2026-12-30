@@ -1,4 +1,5 @@
 // JMT Charge Full Style Function
+// Copyright (C) 2026 Ryan Taylor (JMT). Licensed under the GNU General Public License v3; see LICENSE.
 // This function exposes the global g_charge_full flag to blade styles as a
 // SingleValue input, returning 32768 when the battery is fully charged and 0 otherwise.
 // It allows styles to react dynamically to a “charge complete” state, such as

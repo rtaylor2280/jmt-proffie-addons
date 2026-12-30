@@ -1,4 +1,5 @@
 // JMT Charge Detect Support
+// Copyright (C) 2026 Ryan Taylor (JMT). Licensed under the GNU General Public License v3; see LICENSE.
 // This header declares a shared global flag used by JMT charge detection logic
 // to indicate when a charging session has reached a fully charged state.
 // It allows different parts of ProffieOS (styles, props, and logic handlers)

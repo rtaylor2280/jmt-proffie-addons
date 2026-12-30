@@ -34,6 +34,7 @@ Copyright (c) 2016-2019 Fredrik Hubinette
 
 Fett263 Button (prop) file, "Edit Mode", "Track Player"
 Copyright (c) 2022-2023 Fernando da Rosa
+Modifications copyright (c) 2026 Ryan Taylor (JMT)
 Visit https://www.fett263.com/proffieOS7-fett263-prop-file.html for required set up and additional information
 
 Voice Prompts and sounds required for certain features and should be included in /common folder or /font folder on SD card.
