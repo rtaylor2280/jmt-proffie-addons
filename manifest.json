@@ -1,5 +1,5 @@
 {
-  "version": "1.1.2",
+  "version": "2.0.0",
   "minProffieVersion": "7.14",
   "minStudioVersion": null,
   "testedUpTo": "8.10",
@@ -38,6 +38,11 @@
     }
   ],
   "changelog": [
+    {
+      "version": "2.0.0",
+      "date": "2026-12-31",
+      "notes": "Wrappers for BC, Sabertrio and Sabersense, the favorites twist, and favorites are now opt-in\n- Favorites are opt-in: add #define JMT_FAVORITES to keep them. They were on by default on two-button sabers before. JMT_DISABLE_FAVORITES is no longer used, so a config that still has it compiles, and favorites stay off unless JMT_FAVORITES is defined\n- New: a JMT wrapper for each prop: jmt_bc_wrapper.h, jmt_sabertrio_wrapper.h and jmt_sabersense_wrapper.h, beside jmt_fett263_wrapper.h. Charge detect, chassis detect, blade detect from BladeID, the swing-on block and favorites work on all of them. Favorites are on hold AUX, except Sabertrio, where hold AUX is its preset menu, so they are on hold POWER\n- New: Sabertrio's prop for ProffieOS 8, saber_sabertrio_os8_buttons.h, modified by JMT Sabers to build on an unmodified ProffieOS 8 tree, with or without the settings menu. Use it on its own or through its wrapper\n- New: the favorites twist on Fett263 and Sabersense. Hold POWER, do the twist on / twist off motion, then release POWER. On one button, JMT_FAVORITES uses the twist. On two buttons, JMT_TWIST_FAVORITES adds it beside hold AUX. Sabersense gains one-button favorites\n- New: JMT_TWIST_OFF_NO_POSTOFF for Sabertrio and Sabersense: twist off retracts fast, with no postoff sound\n- Experimental: JMT_NO_CHORD (two-button chords for hilts whose buttons cannot be pressed together) and JMT_ARRAY_SKIP_NO_BLADE (Fett263's manual blade array skips no-blade entries)\n- JMT Studio 1.8.3 and later links the wrapper that matches your config's prop. Older versions still install and compile every wrapper, but link the Fett263 one\n- Every add-on file names its copyright holder and license (GPL v3); the modified Sabertrio prop keeps the ProffieOS and Fett263 copyright lines"
+    },
     {
       "version": "1.1.2",
       "date": "2026-10-10",
