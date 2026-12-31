@@ -7,7 +7,7 @@
 // Copyright (C) 2026 Ryan Taylor (JMT). Licensed under the GNU General Public License v3; see LICENSE.
 // This prop extends SabersenseButtons without modifying the original implementation,
 // layering in additional JMT features such as charge detection, charge-full state tracking,
-// chassis detection, blade detect from BladeID, and favorites.
+// chassis detection, blade detect from BladeID, favorites, and twist off with no postoff.
 //
 // Disclaimer:
 // This wrapper builds on top of the Sabersense prop and assumes familiarity with how that prop
@@ -113,6 +113,26 @@
 	#endif
 //@end
 //@part event2_remap
+	#ifdef JMT_TWIST_OFF_NO_POSTOFF
+		// Twist off with a fast retraction and no postoff, as Fett263's FETT263_TWIST_OFF_NO_POSTOFF
+		// (credit Fett263, Fernando da Rosa). Sabersense keeps its twist timers private, so the
+		// wrapper keeps its own with the same guards: 3 s between twist offs, and the twist that
+		// turned the blade off cannot turn it straight back on.
+		{
+			static uint32_t jmt_last_twist_ms = 0;
+			if (EVENTID(button, event, modifiers) == EVENTID(BUTTON_NONE, EVENT_TWIST, MODE_ON)) {
+				if (millis() - jmt_last_twist_ms > 3000) {
+					Off(OFF_FAST);
+					jmt_last_twist_ms = millis();
+				}
+				return true;
+			}
+			if (EVENTID(button, event, modifiers) == EVENTID(BUTTON_NONE, EVENT_TWIST, MODE_OFF)) {
+				if (millis() - jmt_last_twist_ms < 1000) return true;
+				jmt_last_twist_ms = millis();
+			}
+		}
+	#endif
 //@end
 //@part blade_presence
 		if (present) {
