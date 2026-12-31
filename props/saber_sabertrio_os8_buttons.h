@@ -22,6 +22,11 @@
 //
 // Also fixed: a stray #endif in the original that broke the include guard.
 //
+// Also fixed: the original only built with the settings menu on (FETT263_EDIT_SETTINGS_MENU
+// or FETT263_EDIT_MODE_MENU). Some of its menu code sat outside the menu's #ifdef, so a
+// config without it failed on names like calc_. That code is guarded here as in Fett263's
+// prop, and the prop builds with or without the settings menu.
+//
 // The prop's state is protected rather than private, so a wrapper prop can build on it.
 
 /* Sabertrio Proffie Preconfiguration 5.1
@@ -577,6 +582,7 @@ public:
   ShowColorSingleBladeTemplate<Mix<SmoothStep<IntEdit,Int<6000>>,Black,ShowColorStyle>> show_drag_size_;
   ShowColorSingleBladeTemplate<Mix<SmoothStep<IntEdit,Int<-6000>>,Black,ShowColorStyle>> show_emitter_size_;
 
+#ifdef FETT263_USE_SETTINGS_MENU
   // Set In/Out (Ignition/Retraction) Arguments
   void SetInOut() {
     char style_arg[10];
@@ -681,6 +687,7 @@ public:
     StopSettingPreview();
     MenuCancel();
   }
+#endif
 
 /*=== Color Editing ===*/
   #define H_CHANGE (M_PI / 98304)
@@ -2031,9 +2038,13 @@ public:
 
 // Edit Mode Dial
   void MenuDial(int direction) {
+#ifdef FETT263_USE_SETTINGS_MENU
     if (menu_type_ != MENU_SWINGON_SPEED && menu_type_ != MENU_CLASH_THRESHOLD){
       StopWavPlayers(); // Instant menu selections
     }
+#else
+    StopWavPlayers(); // Instant menu selections
+#endif
 
     switch (menu_type_) {
       default:
@@ -2564,6 +2575,7 @@ public:
 #endif
         break;
 #endif
+#ifdef FETT263_USE_SETTINGS_MENU
       case MENU_STYLE_SETTING_SUB:
         menu_type_ = MENU_SETTING_SUB;
         MenuCancel();
@@ -2581,6 +2593,7 @@ public:
         Off(OFF_FAST);
         ShowSabertrioScreen(SABERTRIO_SCREEN_PulsingCrystal);
         break;
+#endif
     }
   }
 
@@ -2620,9 +2633,11 @@ public:
       sound_library_.SaySave();
     }
 
+#ifdef FETT263_USE_SETTINGS_MENU
     if (menu_type_ == MENU_SETTING_SUB) {
       ShowSabertrioScreen(SABERTRIO_SCREEN_SettingsMenu);
     }
+#endif
     if (in_menu_) {
       MenuPrompt();
       MenuDial(0);
@@ -2631,41 +2646,51 @@ public:
 
   void MenuSelect() {
     sound_library_.SaySelect();
+#ifdef FETT263_USE_SETTINGS_MENU
     if (menu_type_ == MENU_SETTING_SUB) ShowSabertrioScreen(SABERTRIO_SCREEN_SettingsMenu);
+#endif
     MenuPrompt();
     MenuDial(0);
   }
 
   void MenuConfirm() {
     sound_library_.SayConfirm();
+#ifdef FETT263_USE_SETTINGS_MENU
     if (menu_type_ == MENU_SETTING_SUB) ShowSabertrioScreen(SABERTRIO_SCREEN_SettingsMenu);
+#endif
     MenuPrompt();
     MenuDial(0);
   }
 
   void MenuCancel() {
     sound_library_.SayCancel();
+#ifdef FETT263_USE_SETTINGS_MENU
     if (menu_type_ == MENU_SETTING_SUB) {
       ShowSabertrioScreen(SABERTRIO_SCREEN_SettingsMenu);
     }
+#endif
     MenuPrompt();
     MenuDial(0);
   }
   
   void MenuReturn() {
     SOUNDQ->Play("mreturn.wav");
+#ifdef FETT263_USE_SETTINGS_MENU
     if (menu_type_ == MENU_SETTING_SUB) {
       ShowSabertrioScreen(SABERTRIO_SCREEN_SettingsMenu);
     }
+#endif
     MenuPrompt();
     MenuDial(0);
   }
 
   void MenuRevert() {
     sound_library_.SayRevert();
+#ifdef FETT263_USE_SETTINGS_MENU
     if (menu_type_ == MENU_SETTING_SUB) {
       ShowSabertrioScreen(SABERTRIO_SCREEN_SettingsMenu);
     }
+#endif
     MenuPrompt();
     MenuDial(0);
   }
@@ -3824,9 +3849,9 @@ protected:
   float hsl_angle_ = 0.0; // HSL angle for Color Editing
   int font_num_; // Font number from list_fonts array for use in Edit Mode dial
 
+  int blade_num_; // Active Blade Number for editing (color change reset reads it without the settings menu too)
 #ifdef FETT263_USE_SETTINGS_MENU
   int blade_preview_ = 0; // Blade number for "preview" style
-  int blade_num_; // Active Blade Number for editing
   int length_revert_; // Original Blade Length for Revert
   // Calculated value for IntArg (Settings Arguments)
   // used to add or subtract from original saved value by dial

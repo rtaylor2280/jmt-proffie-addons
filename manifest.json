@@ -22,7 +22,7 @@
     },
     {
       "path": "props/jmt_sabersense_wrapper.h",
-      "sha256": "d29af5738601c1bc782caa233467bd9b860bac31ed336b5b440dd2714471e10c"
+      "sha256": "c1e4446a04b099487a04686b59f5bf33468ae64236485ef916f772aa9e36f59a"
     },
     {
       "path": "props/jmt_sabertrio_wrapper.h",
@@ -30,7 +30,7 @@
     },
     {
       "path": "props/saber_sabertrio_os8_buttons.h",
-      "sha256": "658c792de55307bf0d5f4d4c1c8e8051abb481e54537695acade4045dbba51f1"
+      "sha256": "fb4342277d3b7a4d002eb164f532a3da7e260da0d38751bb07d6852d956fbc2b"
     },
     {
       "path": "styles/pixel_relay.h",
