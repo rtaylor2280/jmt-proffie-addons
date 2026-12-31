@@ -31,8 +31,12 @@
 
 // Every press-and-hold on a one-button BC hilt is already a BC control, so there is no
 // free gesture for favorites there.
-#ifdef JMT_ONE_BUTTON_FAVORITES
-#error "JMT_ONE_BUTTON_FAVORITES is not available with the BC prop: every one-button hold is a BC control."
+#if defined(JMT_FAVORITES) && NUM_BUTTONS == 1
+#error "JMT_FAVORITES is not available on a one-button hilt with the BC prop: every one-button hold is a BC control."
+#endif
+
+#ifdef JMT_TWIST_FAVORITES
+#error "JMT_TWIST_FAVORITES is only available with the Fett263 prop."
 #endif
 
 //@end

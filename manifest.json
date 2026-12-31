@@ -14,15 +14,19 @@
     },
     {
       "path": "props/jmt_bc_wrapper.h",
-      "sha256": "f5f035f2faa27948e78f296cfd4b8d2e40f820a5f7a6ff650fe22009b4319a37"
+      "sha256": "6198279584155fae2711fa19f09684da586b58f634c9ffeaefe1bb5916752a78"
     },
     {
       "path": "props/jmt_fett263_wrapper.h",
-      "sha256": "14c07ac75bf07bb1a04935490c4e09ebd2662b9cf5ff1f56cea8d064eeeab7bb"
+      "sha256": "b0c351cb0f46148ce436e1e128d9976ca6386e886f57563108f4538ecbf740a1"
+    },
+    {
+      "path": "props/jmt_sabersense_wrapper.h",
+      "sha256": "164286758a103911f28a9ce9f2cc16231d7050bf189db20708862e23cf36d894"
     },
     {
       "path": "props/jmt_sabertrio_wrapper.h",
-      "sha256": "ed50bded77e8cc3fc6beaa373e20f403ee9cc9a3fc61f5c961ccff0d78d24631"
+      "sha256": "ee989237e69ead40ed14f1109da02743a4bede74cb3ddbdc86aae4e197e1199b"
     },
     {
       "path": "props/saber_sabertrio_os8_buttons.h",

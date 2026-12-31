@@ -29,8 +29,12 @@
 #error "JMT_ARRAY_SKIP_NO_BLADE is not available with the Sabertrio prop."
 #endif
 
-#ifdef JMT_ONE_BUTTON_FAVORITES
-#error "JMT_ONE_BUTTON_FAVORITES is not available with the Sabertrio prop, which is two-button only."
+#if defined(JMT_FAVORITES) && NUM_BUTTONS == 1
+#error "JMT_FAVORITES is not available on a one-button hilt with the Sabertrio prop, which is two-button only."
+#endif
+
+#ifdef JMT_TWIST_FAVORITES
+#error "JMT_TWIST_FAVORITES is only available with the Fett263 prop."
 #endif
 
 //@end

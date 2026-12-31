@@ -53,8 +53,12 @@
 #error "JMT_ARRAY_SKIP_NO_BLADE is not available with the Sabertrio prop."
 #endif
 
-#ifdef JMT_ONE_BUTTON_FAVORITES
-#error "JMT_ONE_BUTTON_FAVORITES is not available with the Sabertrio prop, which is two-button only."
+#if defined(JMT_FAVORITES) && NUM_BUTTONS == 1
+#error "JMT_FAVORITES is not available on a one-button hilt with the Sabertrio prop, which is two-button only."
+#endif
+
+#ifdef JMT_TWIST_FAVORITES
+#error "JMT_TWIST_FAVORITES is only available with the Fett263 prop."
 #endif
 
 
@@ -215,7 +219,15 @@
 bool g_charge_full = false;
 bool g_charging = false;
 
-#if NUM_BUTTONS == 1 && !defined(JMT_ONE_BUTTON_FAVORITES)
+// Favorites are opt-in: JMT_FAVORITES turns them on (on one button, JMT_TWIST_FAVORITES is the
+// other gesture). JMT_DISABLE_FAVORITES still turns them off.
+#if defined(JMT_FAVORITES) && defined(JMT_TWIST_FAVORITES)
+	#error "JMT_FAVORITES and JMT_TWIST_FAVORITES are two gestures for the same favorites. Choose one."
+#endif
+#if defined(JMT_TWIST_FAVORITES) && NUM_BUTTONS != 1
+	#error "JMT_TWIST_FAVORITES is for one-button hilts. Two-button hilts use JMT_FAVORITES (hold AUX)."
+#endif
+#if !defined(JMT_FAVORITES) && !defined(JMT_TWIST_FAVORITES) && !defined(JMT_DISABLE_FAVORITES)
 	#define JMT_DISABLE_FAVORITES
 #endif
 
