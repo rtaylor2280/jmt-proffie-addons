@@ -36,7 +36,7 @@
 #endif
 
 #ifdef JMT_TWIST_FAVORITES
-#error "JMT_TWIST_FAVORITES is only available with the Fett263 prop."
+#error "JMT_TWIST_FAVORITES is only available with the Fett263 and Sabersense props."
 #endif
 
 //@end

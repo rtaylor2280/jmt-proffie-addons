@@ -48,23 +48,12 @@
 #error "JMT_ARRAY_SKIP_NO_BLADE changes the manual blade array, so it needs FETT263_MANUAL_BLADE_ARRAY."
 #endif
 
-// Favorites on a one-button hilt, two gestures; blade angle picks the action, as with hold
-// AUX on two buttons.
-// JMT_FAVORITES: double click, then press and hold the third press until it acts (2 s).
-// Fett263's Rehearsal Mode gesture, so not with FETT263_SAVE_CHOREOGRAPHY.
-// JMT_TWIST_FAVORITES: hold POWER and twist, within 2 s of pressing (at 2 s the hold
-// opens Scroll Presets). Special Abilities use hold POWER and turn, which a twist can
-// also make, so not with FETT263_SPECIAL_ABILITIES.
-#if defined(JMT_FAVORITES) && NUM_BUTTONS == 1 && defined(FETT263_SAVE_CHOREOGRAPHY)
-  #error "JMT_FAVORITES on a one-button hilt and FETT263_SAVE_CHOREOGRAPHY use the same gesture (double click, then hold). Choose one, or use JMT_TWIST_FAVORITES."
-#endif
-#if defined(JMT_TWIST_FAVORITES) && defined(FETT263_SPECIAL_ABILITIES)
-  #error "JMT_TWIST_FAVORITES and FETT263_SPECIAL_ABILITIES both use hold POWER with a hilt rotation. Choose one, or use JMT_FAVORITES."
-#endif
-#if NUM_BUTTONS == 1 && (defined(JMT_FAVORITES) || defined(JMT_TWIST_FAVORITES))
-  #ifndef JMT_FAVORITES_RESET_TIMEOUT_MS
-    #define JMT_FAVORITES_RESET_TIMEOUT_MS 8000
-  #endif
+// Favorites twist: hold POWER and twist (the wrist twist, as for twist on), within 2 s of
+// pressing, before the hold goes on to Scroll Presets (one button) or the quote player (two).
+// JMT_FAVORITES uses it on one button; JMT_TWIST_FAVORITES adds it on two. Special Abilities
+// use hold POWER and turn, which a twist can also make, so not with FETT263_SPECIAL_ABILITIES.
+#if (defined(JMT_TWIST_FAVORITES) || (defined(JMT_FAVORITES) && NUM_BUTTONS == 1)) && defined(FETT263_SPECIAL_ABILITIES)
+  #error "JMT favorites on hold POWER and twist and FETT263_SPECIAL_ABILITIES both use hold POWER with a hilt rotation. Choose one (on two buttons, JMT_FAVORITES alone uses hold AUX)."
 #endif
 //@end
 //@part charge_check
@@ -121,29 +110,18 @@
 		}
 
 		switch (EVENTID(button, event, modifiers)) {
-		#if NUM_BUTTONS == 1
-			// Double click, then hold. Acts at the 2 s mark while still held; the
-			// rest of the press is eaten so the release does not also play
-			// Fett263's battery level (third click long).
 		#ifdef JMT_TWIST_FAVORITES
-			// Hold POWER and twist (the back-and-forth wrist twist, as for twist on), the
-			// gesture Sabertrio uses for its gesture toggle. Fett263 does not use it on one
-			// button. Left alone while a menu prompt plays. The rest of the press is eaten
-			// so the hold does not go on to open Scroll Presets.
+			// Hold POWER and twist. Fett263 does not use it with the blade off. Left alone
+			// while a menu prompt plays. The rest of the press is eaten so the hold does not
+			// go on to Scroll Presets or the quote player.
 			case EVENTID(BUTTON_NONE, EVENT_TWIST, MODE_OFF | BUTTON_POWER):
 				if (wav_player && wav_player->isPlaying()) break;
 				favorites_ignore_button_ = BUTTON_POWER;
 				current_modifiers &= ~BUTTON_POWER;
 				HandleFavoriteActionByAngle();
 				return true;
-		#else
-			case EVENTID(BUTTON_POWER, EVENT_THIRD_HELD_LONG, MODE_OFF):
-				favorites_ignore_button_ = BUTTON_POWER;
-				current_modifiers &= ~BUTTON_POWER;
-				HandleFavoriteActionByAngle();
-				return true;
 		#endif
-		#else
+		#if NUM_BUTTONS >= 2 && defined(JMT_FAVORITES)
 			case EVENTID(BUTTON_AUX, EVENT_FIRST_HELD_LONG, MODE_OFF):
 				HandleFavoriteActionByAngle();
 				return true;

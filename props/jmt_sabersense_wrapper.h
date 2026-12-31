@@ -53,15 +53,8 @@
 #error "JMT_ARRAY_SKIP_NO_BLADE is not available with the Sabersense prop yet."
 #endif
 
-// Every press-and-hold on a one-button Sabersense hilt is already a Sabersense control, so there
-// is no free gesture for favorites there.
-#if defined(JMT_FAVORITES) && NUM_BUTTONS == 1
-#error "JMT_FAVORITES is not available on a one-button hilt with the Sabersense prop: every one-button hold is a Sabersense control."
-#endif
-
-#ifdef JMT_TWIST_FAVORITES
-#error "JMT_TWIST_FAVORITES is only available with the Fett263 prop."
-#endif
+// Favorites twist: hold POWER and twist, within 2 s of pressing, before the hold goes on to
+// Sabersense's hot skip. JMT_FAVORITES uses it on one button; JMT_TWIST_FAVORITES adds it on two.
 
 // Sabersense's own blade selection replaces the periodic BladeID scan that JMT blade detect and
 // chassis detect read from.
@@ -224,16 +217,17 @@
 bool g_charge_full = false;
 bool g_charging = false;
 
-// Favorites are opt-in: JMT_FAVORITES turns them on (on one button, JMT_TWIST_FAVORITES is the
-// other gesture). JMT_DISABLE_FAVORITES still turns them off.
-#if defined(JMT_FAVORITES) && defined(JMT_TWIST_FAVORITES)
-	#error "JMT_FAVORITES and JMT_TWIST_FAVORITES are two gestures for the same favorites. Choose one."
-#endif
-#if defined(JMT_TWIST_FAVORITES) && NUM_BUTTONS != 1
-	#error "JMT_TWIST_FAVORITES is for one-button hilts. Two-button hilts use JMT_FAVORITES (hold AUX)."
+// Favorites are opt-in. JMT_FAVORITES: hold AUX on two buttons, hold POWER and twist on one.
+// JMT_TWIST_FAVORITES: hold POWER and twist, which on two buttons adds to (or replaces) hold AUX.
+// JMT_DISABLE_FAVORITES still turns them off.
+#if NUM_BUTTONS == 1 && defined(JMT_FAVORITES) && !defined(JMT_TWIST_FAVORITES)
+	#define JMT_TWIST_FAVORITES
 #endif
 #if !defined(JMT_FAVORITES) && !defined(JMT_TWIST_FAVORITES) && !defined(JMT_DISABLE_FAVORITES)
 	#define JMT_DISABLE_FAVORITES
+#endif
+#if NUM_BUTTONS == 1 && !defined(JMT_FAVORITES_RESET_TIMEOUT_MS)
+	#define JMT_FAVORITES_RESET_TIMEOUT_MS 8000
 #endif
 
 #ifdef JMT_FLICK_PRESETS
@@ -426,6 +420,25 @@ bool Event2(enum BUTTON button, EVENT event, uint32_t modifiers) override {
 		}
 
 		if (favorites_reset_pending_) {
+		#if NUM_BUTTONS == 1
+			// One button: click confirms, holding until the cancel sound cancels.
+			// An armed reset left alone expires, so a later click just ignites.
+			if (millis() - favorites_reset_armed_millis_ > JMT_FAVORITES_RESET_TIMEOUT_MS) {
+				favorites_reset_pending_ = false;
+			} else {
+				if (button == BUTTON_POWER && event == EVENT_FIRST_CLICK_SHORT) {
+					ConfirmResetFavorites();
+					return true;
+				}
+				if (button == BUTTON_POWER && event == EVENT_FIRST_HELD_LONG) {
+					favorites_ignore_button_ = BUTTON_POWER;
+					current_modifiers &= ~BUTTON_POWER;
+					CancelResetFavorites();
+					return true;
+				}
+				return true;
+			}
+		#else
 			if (button == BUTTON_POWER && event == EVENT_FIRST_PRESSED) {
 				favorites_ignore_button_ = BUTTON_POWER;
 				ConfirmResetFavorites();
@@ -440,17 +453,29 @@ bool Event2(enum BUTTON button, EVENT event, uint32_t modifiers) override {
 
 			// While reset is armed, swallow everything else.
 			return true;
+		#endif
 		}
 
-		// Hold AUX 2 s while off. Sabersense puts its preset hot skip on a hold of either
-		// button; this takes the AUX hold, and a POWER hold still hot skips. The rest of the
-		// press is eaten so the release does not reach the prop.
-		if (EVENTID(button, event, modifiers) ==
-			EVENTID(BUTTON_AUX, EVENT_FIRST_HELD_LONG, MODE_OFF)) {
-			favorites_ignore_button_ = BUTTON_AUX;
-			current_modifiers &= ~BUTTON_AUX;
-			HandleFavoriteActionByAngle();
-			return true;
+		switch (EVENTID(button, event, modifiers)) {
+		#ifdef JMT_TWIST_FAVORITES
+			// Hold POWER and twist. Sabersense does not use it with the blade off. The rest
+			// of the press is eaten so the hold does not go on to the hot skip.
+			case EVENTID(BUTTON_NONE, EVENT_TWIST, MODE_OFF | BUTTON_POWER):
+				favorites_ignore_button_ = BUTTON_POWER;
+				current_modifiers &= ~BUTTON_POWER;
+				HandleFavoriteActionByAngle();
+				return true;
+		#endif
+		#if NUM_BUTTONS >= 2 && defined(JMT_FAVORITES)
+			// Hold AUX 2 s while off. Sabersense puts its preset hot skip on a hold of either
+			// button; this takes the AUX hold, and a POWER hold still hot skips. The rest of
+			// the press is eaten so the release does not reach the prop.
+			case EVENTID(BUTTON_AUX, EVENT_FIRST_HELD_LONG, MODE_OFF):
+				favorites_ignore_button_ = BUTTON_AUX;
+				current_modifiers &= ~BUTTON_AUX;
+				HandleFavoriteActionByAngle();
+				return true;
+		#endif
 		}
 	#endif
 

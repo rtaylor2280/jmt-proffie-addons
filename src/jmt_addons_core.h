@@ -190,16 +190,17 @@
 bool g_charge_full = false;
 bool g_charging = false;
 
-// Favorites are opt-in: JMT_FAVORITES turns them on (on one button, JMT_TWIST_FAVORITES is the
-// other gesture). JMT_DISABLE_FAVORITES still turns them off.
-#if defined(JMT_FAVORITES) && defined(JMT_TWIST_FAVORITES)
-	#error "JMT_FAVORITES and JMT_TWIST_FAVORITES are two gestures for the same favorites. Choose one."
-#endif
-#if defined(JMT_TWIST_FAVORITES) && NUM_BUTTONS != 1
-	#error "JMT_TWIST_FAVORITES is for one-button hilts. Two-button hilts use JMT_FAVORITES (hold AUX)."
+// Favorites are opt-in. JMT_FAVORITES: hold AUX on two buttons, hold POWER and twist on one.
+// JMT_TWIST_FAVORITES: hold POWER and twist, which on two buttons adds to (or replaces) hold AUX.
+// JMT_DISABLE_FAVORITES still turns them off.
+#if NUM_BUTTONS == 1 && defined(JMT_FAVORITES) && !defined(JMT_TWIST_FAVORITES)
+	#define JMT_TWIST_FAVORITES
 #endif
 #if !defined(JMT_FAVORITES) && !defined(JMT_TWIST_FAVORITES) && !defined(JMT_DISABLE_FAVORITES)
 	#define JMT_DISABLE_FAVORITES
+#endif
+#if NUM_BUTTONS == 1 && !defined(JMT_FAVORITES_RESET_TIMEOUT_MS)
+	#define JMT_FAVORITES_RESET_TIMEOUT_MS 8000
 #endif
 
 #ifdef JMT_FLICK_PRESETS
