@@ -42,7 +42,7 @@
 //@part charge_check
 //@end
 //@part favorites_buttons
-	#ifndef JMT_DISABLE_FAVORITES
+	#ifdef JMT_HAS_FAVORITES
 		if (favorites_ignore_button_ != BUTTON_NONE) {
 			if (button == favorites_ignore_button_) {
 				if (event == EVENT_RELEASED || event == EVENT_FIRST_RELEASED) {

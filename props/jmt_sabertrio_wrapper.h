@@ -221,12 +221,11 @@ bool g_charging = false;
 
 // Favorites are opt-in. JMT_FAVORITES: hold AUX on two buttons, hold POWER and twist on one.
 // JMT_TWIST_FAVORITES: hold POWER and twist, which on two buttons adds to (or replaces) hold AUX.
-// JMT_DISABLE_FAVORITES still turns them off.
 #if NUM_BUTTONS == 1 && defined(JMT_FAVORITES) && !defined(JMT_TWIST_FAVORITES)
 	#define JMT_TWIST_FAVORITES
 #endif
-#if !defined(JMT_FAVORITES) && !defined(JMT_TWIST_FAVORITES) && !defined(JMT_DISABLE_FAVORITES)
-	#define JMT_DISABLE_FAVORITES
+#if defined(JMT_FAVORITES) || defined(JMT_TWIST_FAVORITES)
+	#define JMT_HAS_FAVORITES
 #endif
 #if NUM_BUTTONS == 1 && !defined(JMT_FAVORITES_RESET_TIMEOUT_MS)
 	#define JMT_FAVORITES_RESET_TIMEOUT_MS 8000
@@ -411,7 +410,7 @@ bool Event2(enum BUTTON button, EVENT event, uint32_t modifiers) override {
 		}
 	#endif
 
-	#ifndef JMT_DISABLE_FAVORITES
+	#ifdef JMT_HAS_FAVORITES
 		if (favorites_ignore_button_ != BUTTON_NONE) {
 			if (button == favorites_ignore_button_) {
 				if (event == EVENT_RELEASED || event == EVENT_FIRST_RELEASED) {
@@ -525,7 +524,7 @@ bool Event2(enum BUTTON button, EVENT event, uint32_t modifiers) override {
 			case EVENTID(BUTTON_BLADE_DETECT, EVENT_LATCH_ON, MODE_ANY_BUTTON | MODE_OFF):
 			case EVENTID(BUTTON_BLADE_DETECT, EVENT_LATCH_OFF, MODE_ANY_BUTTON | MODE_ON):
 			case EVENTID(BUTTON_BLADE_DETECT, EVENT_LATCH_OFF, MODE_ANY_BUTTON | MODE_OFF):
-		#ifndef JMT_DISABLE_FAVORITES
+		#ifdef JMT_HAS_FAVORITES
 				AbortPendingFavoriteReset();
 		#endif
 				if (event == EVENT_LATCH_ON) SaberBase::RequestMotion();
@@ -666,7 +665,7 @@ protected:
 			if (charging_active_) {
 				sound_library_.Play("chargebegin.wav");
 				
-				#ifndef JMT_DISABLE_FAVORITES
+				#ifdef JMT_HAS_FAVORITES
 					AbortPendingFavoriteReset();
 				#endif			
 			}
@@ -897,7 +896,7 @@ protected:
 
 		sound_library_.Play(chassis_in_ ? "chassisin.wav" : "chassisout.wav");
 
-		#ifndef JMT_DISABLE_FAVORITES
+		#ifdef JMT_HAS_FAVORITES
 			AbortPendingFavoriteReset();
 		#endif
 
@@ -1224,7 +1223,7 @@ protected:
 		if (present == last_present) return;
 		last_present = present;
 
-		#ifndef JMT_DISABLE_FAVORITES
+		#ifdef JMT_HAS_FAVORITES
 			AbortPendingFavoriteReset();
 		#endif
 
@@ -1404,7 +1403,7 @@ protected:
 #endif  // JMT_CHASSIS_DETECT_RANGE
 
 // ---------- Favorites Helpers --------------------
-#ifndef JMT_DISABLE_FAVORITES
+#ifdef JMT_HAS_FAVORITES
 	
 	#ifdef JMT_MAX_PRESET_FAVORITES
 		static const int MAX_FAVORITES = JMT_MAX_PRESET_FAVORITES;
@@ -1843,7 +1842,7 @@ protected:
 		return ok;
 	}
 
-#endif	// !JMT_DISABLE_FAVORITES
+#endif	// JMT_HAS_FAVORITES
 
 // ---------- Helpers: General Functions ---------
 	void Beeps(float duration, float freq, int count = 1) {
